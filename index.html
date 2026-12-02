@@ -18,16 +18,17 @@
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{background:radial-gradient(circle at 18% 18%,rgba(168,85,255,.1),transparent 30%),radial-gradient(circle at 86% 12%,rgba(211,91,255,.07),transparent 26%),var(--bg);color:var(--txt);font-family:'DM Mono',monospace;overflow-x:hidden;min-height:100vh}
-body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.032;pointer-events:none;z-index:9999}
+/* (removed: full-screen fixed noise layer - composited over every frame) */
 
 /* Cursor */
 #cur,#ring{position:fixed;pointer-events:none;z-index:10000;transform:translate(-50%,-50%)}
+#cur,#ring{display:none}body.has-cursor.moved #cur,body.has-cursor.moved #ring{display:block} /* was parked at 0,0: a half ring in the corner on phones */
 #cur{width:6px;height:6px;background:var(--gold);border-radius:50%;transition:transform .12s ease;box-shadow:0 0 18px var(--gold)}
 #ring{width:36px;height:36px;border:1px solid var(--gold-b);border-radius:50%;transition:width .3s ease,height .3s ease,border-color .3s ease;box-shadow:0 0 24px rgba(168,85,255,.2)}
 body.has-cursor *{cursor:none!important}
 
 /* Hero */
-header{height:100vh;min-height:580px;display:flex;flex-direction:column;justify-content:center;padding:0 8vw;position:relative;overflow:hidden;background:#050508 url('/hero-atelier-v1.png') center/cover no-repeat}
+header{height:100vh;min-height:580px;display:flex;flex-direction:column;justify-content:center;padding:0 8vw;position:relative;overflow:hidden;background:#050508 url('/hero-atelier-v1.jpg') center/cover no-repeat}
 header::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,8,.38) 0%,rgba(5,5,8,.7) 37%,rgba(5,5,8,.16) 67%,rgba(5,5,8,.34) 100%),radial-gradient(ellipse at 19% 58%,rgba(168,85,255,.2) 0%,transparent 54%);pointer-events:none}
 header::after{content:'';position:absolute;left:8vw;right:8vw;top:18vh;height:1px;background:linear-gradient(to right,transparent,rgba(168,85,255,.55),rgba(211,91,255,.24),transparent);filter:drop-shadow(0 0 12px rgba(168,85,255,.7));opacity:.55;pointer-events:none}
 .h1{position:relative;z-index:1;font-family:'Cormorant Garamond',serif;font-size:clamp(3.2rem,6.4vw,6rem);font-weight:300;line-height:1;letter-spacing:.015em;color:var(--txt);margin-bottom:1.2rem;opacity:0;animation:fu 1s ease .45s forwards;text-shadow:0 0 24px rgba(168,85,255,.38)}
@@ -35,7 +36,7 @@ header::after{content:'';position:absolute;left:8vw;right:8vw;top:18vh;height:1p
 @keyframes fu{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
 
 /* Nav */
-nav{position:sticky;top:0;z-index:500;background:rgba(5,5,8,.86);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid rgba(168,85,255,.22);box-shadow:0 8px 30px rgba(124,77,255,.08);padding:0 8vw;display:flex;align-items:center;height:58px}
+nav{position:sticky;top:0;z-index:500;background:rgba(5,5,8,.97);border-bottom:1px solid rgba(168,85,255,.22);box-shadow:0 8px 30px rgba(124,77,255,.08);padding:0 8vw;display:flex;align-items:center;height:58px}
 .nbtn{background:none;border:none;padding:0 1.8rem;height:58px;font-family:'DM Mono',monospace;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);position:relative;transition:color .25s ease,text-shadow .25s ease;white-space:nowrap}
 .nbtn:first-child{padding-left:0}
 .nbtn::after{content:'';position:absolute;bottom:0;left:1.8rem;right:1.8rem;height:1px;background:linear-gradient(to right,var(--gold),var(--hot));box-shadow:0 0 14px rgba(168,85,255,.8);transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
@@ -88,7 +89,7 @@ main{padding:2vh 8vw 12vh}
 /* Lightbox */
 .lb{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .32s ease}
 .lb.open{opacity:1;pointer-events:all}
-.lbbg{position:absolute;inset:0;background:radial-gradient(circle at center,rgba(124,77,255,.16),rgba(0,0,0,.94) 48%);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.lbbg{position:absolute;inset:0;background:radial-gradient(circle at center,rgba(124,77,255,.16),rgba(0,0,0,.94) 48%);}
 .lbbox{position:relative;z-index:1;width:90vw;max-width:1080px;max-height:92vh;overflow-y:auto;transform:scale(.95);transition:transform .38s cubic-bezier(.34,1.56,.64,1);scrollbar-width:thin;scrollbar-color:rgba(168,85,255,.48) transparent;filter:drop-shadow(0 0 34px rgba(168,85,255,.22))}
 .lbbox::-webkit-scrollbar{width:6px}
 .lbbox::-webkit-scrollbar-thumb{background:rgba(168,85,255,.48);border-radius:3px}
@@ -392,10 +393,14 @@ setTimeout(()=>{document.querySelectorAll('.card').forEach(c=>obs.observe(c))},8
 /* ---- Custom cursor (pointer devices only) ---- */
 const cur=document.getElementById('cur'),ring=document.getElementById('ring');
 let mx=0,my=0,rx=0,ry=0;
-if(!('ontouchstart' in window)){
+if(!('ontouchstart' in window)&&matchMedia('(hover:hover) and (pointer:fine)').matches){
   document.body.classList.add('has-cursor');
-  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
-  (function loop(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop)})();
+  /* the ring is drawn only while it still moves toward the mouse; stops when it arrives and when the tab is hidden (was: every frame, forever) */
+  let raf=0;
+  const step=()=>{rx+=(mx-rx)*.13;ry+=(my-ry)*.13;ring.style.left=rx+'px';ring.style.top=ry+'px';
+    raf=(Math.abs(mx-rx)>.4||Math.abs(my-ry)>.4)&&!document.hidden?requestAnimationFrame(step):0};
+  document.addEventListener('mousemove',e=>{document.body.classList.add('moved');mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';if(!raf)raf=requestAnimationFrame(step)},{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&raf){cancelAnimationFrame(raf);raf=0}});
   document.addEventListener('mousedown',()=>{cur.style.transform='translate(-50%,-50%) scale(.65)'});
   document.addEventListener('mouseup',()=>{cur.style.transform='translate(-50%,-50%) scale(1)'});
   document.addEventListener('mouseover',e=>{
